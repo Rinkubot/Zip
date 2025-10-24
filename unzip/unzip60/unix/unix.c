@@ -71,7 +71,7 @@
 #  endif
 #endif /* ?DIRENT */
 
-#include <quarantine.h>
+/* #include <quarantine.h> */
 
 #ifdef SET_DIR_ATTRIB
 typedef struct uxdirattr {      /* struct for holding unix style directory */
@@ -815,6 +815,7 @@ mkdir_qtn(int zipfd, const char *path, int mode)
     if (r != 0 && errno != EEXIST)
         return r;
 
+#ifdef HAVE_QUARANTINE
     qtn_file_t qf = qtn_file_alloc();
     if (qf != NULL) {
         if (qtn_file_init_with_fd(qf, zipfd) == 0) {
@@ -822,6 +823,7 @@ mkdir_qtn(int zipfd, const char *path, int mode)
         }
         qtn_file_free(qf);
     }
+#endif
 }
 
 #ifdef __APPLE__
@@ -1403,6 +1405,7 @@ void close_outfile(__G)    /* GRR: change to return PK-style warning level */
     if (fchmod(fileno(G.outfile), filtattr(__G__ G.pInfo->file_attr)))
         perror("fchmod (file attributes) error");
 
+#ifdef HAVE_QUARANTINE
     qtn_file_t qf = qtn_file_alloc();
     if (qf != NULL) {
         if (qtn_file_init_with_fd(qf, G.zipfd) == 0) {
@@ -1410,6 +1413,7 @@ void close_outfile(__G)    /* GRR: change to return PK-style warning level */
         }
         qtn_file_free(qf);
     }
+#endif
 
     fclose(G.outfile);
 #endif /* !NO_FCHOWN && !NO_FCHMOD */
